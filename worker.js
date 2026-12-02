@@ -6,62 +6,56 @@ async function handleRequest(request) {
   const url = new URL(request.url);
   const BOT_TOKEN = "9264240260:AAHO9bJNh6T94sBIW2eIlLEimVWtqsPsHYLU";
   const CHAT_ID = "-1005676619479";
+addEventListener("fetch", (event) => {
+  event.respondWith(handleRequest(event.request));
+});
 
-  const corsHeaders = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-  };
+async function handleRequest(request) {
+  const url = new URL(request.url);
+  const BOT_TOKEN = "9264240260:AAHAi7T2v-bwqC uenTKwnX5TYMqZvZXWdfw";
+  // رابط قاعدة بيانات Firebase Realtime Database بتاعتك (هتلاقيه في إعدادات Firebase)
+  const FIREBASE_DB_URL = "https://firebaseio.com";
 
-  if (request.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
-
-  
-  if (request.method === "POST" && url.pathname === "/upload") {
+  // 1. استقبال أي فيديو جديد تنشره في قناة التليجرام أوتوماتيك (Webhook)
+  if (request.method === "POST" && url.pathname === "/telegram-webhook") {
     try {
-      const formData = await request.formData();
-      const videoFile = formData.get("video");
+      const update = await request.json();
+      const post = update.channel_post || update.message;
 
-      const tgForm = new FormData();
-      tgForm.append("chat_id", CHAT_ID);
-      tgForm.append("video", videoFile);
+      if (post && post.video) {
+        const title = post.caption || "محاضرة جديدة";
+        const fileId = post.video.file_id;
+        const messageId = post.message_id;
+        const chatUsername = post.chat.username; // لو القناة عامة أو رابط التضمين
 
-      const tgRes = await fetch(`https://telegram.org{BOT_TOKEN}/sendVideo`, {
-        method: "POST",
-        body: tgForm,
-      });
-      const tgData = await tgRes.json();
+        // حفظ المحاضرة مباشرة في Firebase عشان تظهر في صفحة الطالب
+        const lectureData = {
+          title: title,
+          videoUrl: `${url.origin}/stream/${fileId}`,
+          tgEmbedUrl: chatUsername ? `https://t.me{chatUsername}/${messageId}?embed=1` : "",
+          createdAt: Date.now(),
+        };
 
-      if (!tgData.ok) {
-        return new Response(JSON.stringify({ error: tgData.description }), {
-          status: 400,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        await fetch(`${FIREBASE_DB_URL}/lectures.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(lectureData),
         });
       }
-
-      const fileId = tgData.result.video.file_id;
-      const streamUrl = `${url.origin}/stream/${fileId}`;
-
-      return new Response(JSON.stringify({ success: true, videoUrl: streamUrl }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    } catch (err) {
-      return new Response(JSON.stringify({ error: err.message }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return new Response("OK", { status: 200 });
+    } catch (e) {
+      return new Response("Error", { status: 200 });
     }
   }
 
-  
+  // 2. مسار البث المباشر للفيديوهات (للفيديوهات المضغوطة أقل من 20 ميجا)
   if (request.method === "GET" && url.pathname.startsWith("/stream/")) {
     const fileId = url.pathname.replace("/stream/", "");
     const fileInfoRes = await fetch(`https://telegram.org{BOT_TOKEN}/getFile?file_id=${fileId}`);
     const fileInfo = await fileInfoRes.json();
 
     if (!fileInfo.ok) {
-      return new Response("Video not found", { status: 404, headers: corsHeaders });
+      return new Response("Video too big for direct bot API, use embed mode", { status: 400 });
     }
 
     const filePath = fileInfo.result.file_path;
@@ -77,5 +71,5 @@ async function handleRequest(request) {
     });
   }
 
-  return new Response("BY HIM Video Server is Running!", { headers: corsHeaders });
+  return new Response("BY HIM Telegram Auto-Sync Server is Running!");
 }
