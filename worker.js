@@ -4,7 +4,7 @@ addEventListener("fetch", (event) => {
 
 async function handleRequest(request) {
   const url = new URL(request.url);
-  const BOT_TOKEN = "9264240260:AAF7XVR4GMGW A1nGC1zQA82wGSGBGpJYwmo";
+  const BOT_TOKEN = "9264240260:AAF7XVR4GMGWA1nGC1zQA82wGSGBGpJYwmo";
   const FIREBASE_DB_URL = "https://omqr-8a2ba-default-rtdb.firebaseio.com";
 
   const corsHeaders = {
@@ -32,13 +32,12 @@ async function handleRequest(request) {
 
         const lectureData = {
           title: title,
-          videoUrl: `${url.origin}/stream/${fileId}`,
-          tgEmbedUrl: chatUsername ? `https://t.me{chatUsername}/${messageId}?embed=1` : "",
-
+          videoUrl: url.origin + "/stream/" + fileId,
+          tgEmbedUrl: chatUsername ? "https://t.me" + chatUsername + "/" + messageId + "?embed=1" : "",
           createdAt: Date.now(),
         };
 
-        await fetch(`${FIREBASE_DB_URL}/lectures.json`, {
+        await fetch(FIREBASE_DB_URL + "/lectures.json", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(lectureData),
@@ -53,7 +52,7 @@ async function handleRequest(request) {
   // 2. مسار البث المباشر للفيديوهات
   if (request.method === "GET" && url.pathname.startsWith("/stream/")) {
     const fileId = url.pathname.replace("/stream/", "");
-    const fileInfoRes = await fetch(`https://telegram.org{BOT_TOKEN}/getFile?file_id=${fileId}`);
+    const fileInfoRes = await fetch("https://telegram.org" + BOT_TOKEN + "/getFile?file_id=" + fileId);
     const fileInfo = await fileInfoRes.json();
 
     if (!fileInfo.ok) {
@@ -61,7 +60,7 @@ async function handleRequest(request) {
     }
 
     const filePath = fileInfo.result.file_path;
-    const videoResponse = await fetch(`https://telegram.org{BOT_TOKEN}/${filePath}`, {
+    const videoResponse = await fetch("https://telegram.org" + BOT_TOKEN + "/" + filePath, {
       headers: { Range: request.headers.get("Range") || "" },
     });
 
