@@ -1,7 +1,9 @@
 // BY HIM — Telegram → Firebase auto-sync + video streaming
 // ⚠️ التوكن لازم يتحط كـ Secret باسم BOT_TOKEN (Settings → Variables → Secret)، مش جوه الكود.
 const FIREBASE_DB_URL = "https://omqr-8a2ba-default-rtdb.firebaseio.com";
-const TOKEN = (typeof BOT_TOKEN !== "undefined" && BOT_TOKEN) || "PUT_NEW_TOKEN_HERE";
+const TOKEN = (typeof BOT_TOKEN !== "undefined" && BOT_TOKEN) || "9264240260:AAEYT4rkF1rOq9v
+
+Id7p4uuRYDa9x6xRWvGU";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
