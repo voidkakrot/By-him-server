@@ -4,19 +4,20 @@ addEventListener("fetch", (event) => {
 
 async function handleRequest(request) {
   const url = new URL(request.url);
-  const BOT_TOKEN = "9264240260:AAHO9bJNh6T94sBIW2eIlLEimVWtqsPsHYLU";
-  const CHAT_ID = "-1005676619479";
-addEventListener("fetch", (event) => {
-  event.respondWith(handleRequest(event.request));
-});
+  const BOT_TOKEN = "9264240260:AAHAi7T2v-bwqCuenTKwnX5TYMqZvZXWdfw";
+  const FIREBASE_DB_URL = "https://omqr-8a2ba-default-rtdb.firebaseio.com/";
 
-async function handleRequest(request) {
-  const url = new URL(request.url);
-  const BOT_TOKEN = "9264240260:AAHAi7T2v-bwqC uenTKwnX5TYMqZvZXWdfw";
-  // رابط قاعدة بيانات Firebase Realtime Database بتاعتك (هتلاقيه في إعدادات Firebase)
-  const FIREBASE_DB_URL = "https://firebaseio.com";
+  const corsHeaders = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+  };
 
-  // 1. استقبال أي فيديو جديد تنشره في قناة التليجرام أوتوماتيك (Webhook)
+  if (request.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  // 1. استقبال الفيديو من تليجرام أوتوماتيك
   if (request.method === "POST" && url.pathname === "/telegram-webhook") {
     try {
       const update = await request.json();
@@ -26,9 +27,8 @@ async function handleRequest(request) {
         const title = post.caption || "محاضرة جديدة";
         const fileId = post.video.file_id;
         const messageId = post.message_id;
-        const chatUsername = post.chat.username; // لو القناة عامة أو رابط التضمين
+        const chatUsername = post.chat.username || "";
 
-        // حفظ المحاضرة مباشرة في Firebase عشان تظهر في صفحة الطالب
         const lectureData = {
           title: title,
           videoUrl: `${url.origin}/stream/${fileId}`,
@@ -48,14 +48,14 @@ async function handleRequest(request) {
     }
   }
 
-  // 2. مسار البث المباشر للفيديوهات (للفيديوهات المضغوطة أقل من 20 ميجا)
+  // 2. بث الفيديو
   if (request.method === "GET" && url.pathname.startsWith("/stream/")) {
     const fileId = url.pathname.replace("/stream/", "");
     const fileInfoRes = await fetch(`https://telegram.org{BOT_TOKEN}/getFile?file_id=${fileId}`);
     const fileInfo = await fileInfoRes.json();
 
     if (!fileInfo.ok) {
-      return new Response("Video too big for direct bot API, use embed mode", { status: 400 });
+      return new Response("Video too big for direct bot API, use embed mode", { status: 400, headers: corsHeaders });
     }
 
     const filePath = fileInfo.result.file_path;
@@ -71,5 +71,5 @@ async function handleRequest(request) {
     });
   }
 
-  return new Response("BY HIM Telegram Auto-Sync Server is Running!");
+  return new Response("BY HIM Telegram Auto-Sync Server is Running!", { headers: corsHeaders });
 }
