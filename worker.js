@@ -33,7 +33,7 @@ async function handleRequest(request) {
         const lectureData = {
           title: title,
           videoUrl: url.origin + "/stream/" + fileId,
-          tgEmbedUrl: chatUsername ? "https://t.me" + chatUsername + "/" + messageId + "?embed=1" : "",
+          tgEmbedUrl: chatUsername ? "https://t.me/" + chatUsername + "/" + messageId + "?embed=1" : "",
 
           createdAt: Date.now(),
         };
