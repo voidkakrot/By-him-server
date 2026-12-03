@@ -4,8 +4,8 @@ addEventListener("fetch", (event) => {
 
 async function handleRequest(request) {
   const url = new URL(request.url);
-  const BOT_TOKEN = "9264240260:AAHAi7T2v-bwqCuenTKwnX5TYMqZvZXWdfw";
-  const FIREBASE_DB_URL = "https://omqr-8a2ba-default-rtdb.firebaseio.com";
+  const BOT_TOKEN = "9264240260:AAF7XVR4GMGW A1nGC1zQA82wGSGBGpJYwmo";
+  const FIREBASE_DB_URL = "https://firebaseio.com";
 
   const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
@@ -17,15 +17,16 @@ async function handleRequest(request) {
     return new Response(null, { headers: corsHeaders });
   }
 
-  // 1. استقبال الفيديو من تليجرام أوتوماتيك
+  // 1. استقبال الفيديو أو الملف من تليجرام أوتوماتيك
   if (request.method === "POST" && url.pathname === "/telegram-webhook") {
     try {
       const update = await request.json();
       const post = update.channel_post || update.message;
+      const media = post && (post.video || post.document);
 
-      if (post && post.video) {
-        const title = post.caption || "محاضرة جديدة";
-        const fileId = post.video.file_id;
+      if (media) {
+        const title = post.caption || media.file_name || "محاضرة جديدة";
+        const fileId = media.file_id;
         const messageId = post.message_id;
         const chatUsername = post.chat.username || "";
 
@@ -48,7 +49,7 @@ async function handleRequest(request) {
     }
   }
 
-  // 2. بث الفيديو
+  // 2. مسار البث المباشر للفيديوهات
   if (request.method === "GET" && url.pathname.startsWith("/stream/")) {
     const fileId = url.pathname.replace("/stream/", "");
     const fileInfoRes = await fetch(`https://telegram.org{BOT_TOKEN}/getFile?file_id=${fileId}`);
