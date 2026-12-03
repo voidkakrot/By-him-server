@@ -5,7 +5,7 @@ addEventListener("fetch", (event) => {
 async function handleRequest(request) {
   const url = new URL(request.url);
   const BOT_TOKEN = "9264240260:AAHAi7T2v-bwqCuenTKwnX5TYMqZvZXWdfw";
-  const FIREBASE_DB_URL = "https://omqr-8a2ba-default-rtdb.firebaseio.com/";
+  const FIREBASE_DB_URL = "https://omqr-8a2ba-default-rtdb.firebaseio.com";
 
   const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
