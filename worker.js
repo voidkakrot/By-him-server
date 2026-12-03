@@ -34,6 +34,7 @@ async function handleRequest(request) {
           title: title,
           videoUrl: `${url.origin}/stream/${fileId}`,
           tgEmbedUrl: chatUsername ? `https://t.me{chatUsername}/${messageId}?embed=1` : "",
+
           createdAt: Date.now(),
         };
 
